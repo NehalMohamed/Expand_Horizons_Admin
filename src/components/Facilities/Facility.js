@@ -22,7 +22,9 @@ import {
   FaTrash,
   FaEdit,
   FaUndo,
+  FaCheck,
 } from "react-icons/fa";
+import { FaX } from "react-icons/fa6";
 import { FiRefreshCcw } from "react-icons/fi";
 import {
   Button,
@@ -30,7 +32,6 @@ import {
   Col,
   Row,
   Table,
-  Accordion,
   FormCheck,
 } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
@@ -62,6 +63,7 @@ function Facility() {
 
   // Search keyword used to filter facilities
   const [searchTerm, setSearchTerm] = useState("");
+  const [expandedRow, setExpandedRow] = useState(null);
 
   // Controls popup notification visibility
   const [showPopup, setShowPopup] = useState(false);
@@ -493,106 +495,160 @@ function Facility() {
         </>
       )}
       <div className="result_list">
-        {" "}
-        {facilities &&
-          filteredFacilities?.map((row, index) => (
-            <Accordion key={index}>
-              <Accordion.Item eventKey={index}>
-                <Accordion.Header
-                  className={
-                    row.active == true
-                      ? "ActiveHeader custom_accord"
-                      : "InActiveHeader custom_accord"
-                  }
-                >
-                  <div className="d-flex justify-content-between w-100 align-items-center">
-                    <span>
-                      {row.facility_code} - {row.facility_default_name}
-                    </span>
-                    <div>
-                      {" "}
-                      <Button
-                        className="btn btn-sm action_btn dark-purble-btn"
-                        onClick={(e) => {
-                          e.stopPropagation(); // prevent accordion toggle
-                          handleAddTranslation(row);
-                        }}
-                        title="Add Translation"
-                      >
-                        <FaGlobe />
-                      </Button>
-                      <Button
-                        className="btn btn-sm action_btn yellow-btn"
-                        onClick={(e) => {
-                          e.stopPropagation(); // prevent accordion toggle
-                          handleEdit(row);
-                        }}
-                      >
-                        <FaEdit />
-                      </Button>
-                      <Button
-                        className="btn btn-sm action_btn red-btn"
-                        onClick={(e) => {
-                          e.stopPropagation(); // prevent accordion toggle
-                          handleDeleteClick(row);
-                        }}
-                      >
-                        {row.active == true ? <FaTrash /> : <FaUndo />}
-                      </Button>
-                    </div>
-                  </div>
-                </Accordion.Header>
-                <Accordion.Body>
-                  {row && row.translations.length > 0 ? (
-                    <Table responsive>
-                      <thead>
-                        <tr>
-                          <th>Lang Code</th>
-                          <th>Name</th>
-                          <th>Description</th>
-                          <th>actions</th>
+        <Table responsive>
+          <thead>
+            <tr className="main_row">
+              <th>Code</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Currency</th>
+              <th>Pricing Type</th>
+              <th>Is Extra</th>
+              <th>Is Obligatory</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {facilities &&
+              filteredFacilities?.map((row, index) => (
+                <React.Fragment key={row.facility_id ?? index}>
+                  <tr
+                    className={
+                      row.active == true
+                        ? "main_row_data"
+                        : "main_row_data inactive-row"
+                    }
+                  >
+                    <td>
+                      {row.translations?.length > 0 && (
+                        <button
+                          className="expand-button me-3"
+                          onClick={() =>
+                            setExpandedRow(expandedRow === index ? null : index)
+                          }
+                        >
+                          {expandedRow === index ? (
+                            <FaChevronUp />
+                          ) : (
+                            <FaChevronDown />
+                          )}
+                        </button>
+                      )}
+                      {row.facility_code}
+                    </td>
+                    <td>{row.facility_default_name}</td>
+                    <td>{row.extra_price}</td>
+                    <td>{row.currency_code}</td>
+                    <td>
+                      {
+                        priceTypes.find(
+                          (p) => p.id === Number(row.pricing_type)
+                        )?.name
+                      }
+                    </td>
+                    <td>
+                      {row.is_extra ? (
+                        <FaCheck className="check_icon" />
+                      ) : (
+                        <FaX className="x_icon" />
+                      )}
+                    </td>
+                    <td>
+                      {row.is_obligatory ? (
+                        <FaCheck className="check_icon" />
+                      ) : (
+                        <FaX className="x_icon" />
+                      )}
+                    </td>
+                    <td>
+                      <div className="d-flex">
+                        <button
+                          className="btn btn-sm action_btn green-btn"
+                          onClick={() => handleAddTranslation(row)}
+                          title="Add Translation"
+                        >
+                          <FaGlobe />
+                        </button>
+                        <button
+                          className="btn btn-sm action_btn yellow-btn"
+                          onClick={() => handleEdit(row)}
+                          title="Edit"
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          className="btn btn-sm btn-danger action_btn"
+                          onClick={() => handleDeleteClick(row)}
+                          title={row.active == true ? "Delete" : "Restore"}
+                        >
+                          {row.active == true ? <FaTrash /> : <FaUndo />}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  {expandedRow === index && row.translations?.length > 0 && (
+                    <>
+                      <tr className="translation-header">
+                        <td colSpan="8">
+                          <div className="d-flex justify-content-between align-items-center">
+                            <div className="d-flex" style={{ width: "85%" }}>
+                              <div style={{ width: "15%" }}>
+                                <strong>Language</strong>
+                              </div>
+                              <div style={{ width: "25%" }}>
+                                <strong>Name</strong>
+                              </div>
+                              <div style={{ width: "25%" }}>
+                                <strong>Description</strong>
+                              </div>
+                            </div>
+                            <div>
+                              <strong>Actions</strong>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      {row.translations.map((trans, key) => (
+                        <tr key={key} className="translation-row">
+                          <td colSpan="8">
+                            <div className="d-flex justify-content-between align-items-center">
+                              <div style={{ width: "85%", display: "flex" }}>
+                                <div style={{ width: "15%" }}>
+                                  {trans.lang_code}
+                                </div>
+                                <div style={{ width: "25%" }}>
+                                  {trans.facility_name}
+                                </div>
+                                <div style={{ width: "25%" }}>
+                                  {trans.facility_desc}
+                                </div>
+                              </div>
+                              <div>
+                                <button
+                                  className="btn btn-sm btn-warning me-2 yellow-btn"
+                                  onClick={() => handleEditTranslation(trans)}
+                                  title="Edit Translation"
+                                >
+                                  <FaEdit size={12} />
+                                </button>
+                                <button
+                                  className="btn btn-sm btn-danger"
+                                  onClick={() => handleDeleteTranslation(trans)}
+                                  title="Delete Translation"
+                                >
+                                  <FaTrash size={12} />
+                                </button>
+                              </div>
+                            </div>
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {row.translations.map((trans, key) => (
-                          <tr key={key}>
-                            <td>{trans.lang_code}</td>
-                            <td>{trans.facility_name}</td>
-                            <td>{trans.facility_desc}</td>
-                            <td>
-                              {" "}
-                              <Button
-                                className="btn btn-sm action_btn yellow-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleEditTranslation(trans); // prevent accordion toggle
-                                }}
-                              >
-                                <FaEdit />
-                              </Button>
-                              <Button
-                                className="btn btn-sm action_btn red-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation(); // prevent accordion toggle
-                                  handleDeleteTranslation(trans);
-                                }}
-                              >
-                                <FaTrash />
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  ) : (
-                    <div className="centerSection">
-                      <p>No data</p>
-                    </div>
+                      ))}
+                    </>
                   )}
-                </Accordion.Body>
-              </Accordion.Item>
-            </Accordion>
-          ))}
+                </React.Fragment>
+              ))}
+          </tbody>
+        </Table>
       </div>
       {loading ? <LoadingPage /> : null}
       <PopUp
