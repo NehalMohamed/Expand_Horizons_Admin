@@ -9,6 +9,7 @@ import profileReducer from "../slices/profileSlice";
 import usersReducer from "../slices/usersSlice";
 import exchangeReducer from "../slices/exchangeSlice";
 import transferImageReducer from "../slices/transferImageSlice";
+import priceDetailsReducer from "../slices/priceDetailsSlice";
 export const store = configureStore({
   reducer: {
     destinations: destinationReducer,
@@ -21,6 +22,7 @@ export const store = configureStore({
     users: usersReducer,
     profile: profileReducer,
     transferImage: transferImageReducer,
+    priceDetails: priceDetailsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

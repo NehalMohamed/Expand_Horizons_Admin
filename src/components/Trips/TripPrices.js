@@ -46,6 +46,7 @@ import LoadingPage from "../Loader/LoadingPage";
 import PopUp from "../Shared/popup/PopUp";
 import { FiRefreshCcw } from "react-icons/fi";
 import ChildPolicy from "./ChildPolicy";
+import PriceDetails from "./PriceDetails";
 import CurrencySelect from "../Shared/MainSetting/CurrencySelect";
 const priceTypes = [
   { id: 1, name: "Per Pax" },
@@ -70,6 +71,7 @@ function TripPrices() {
 
   // Controls Child Policy modal visibility
   const [showChildPolicy, setShowChildPolicy] = useState(false);
+  const [showPriceDetails, setShowPriceDetails] = useState(false);
 
   // Form model used for creating/updating trip prices
   const [formData, setFormData] = useState({
@@ -393,6 +395,12 @@ function TripPrices() {
               onClick={() => setShowChildPolicy(true)}
             >
               Child Policy
+            </Button>{" "}
+            <Button
+              className="secondryBtn mb-4"
+              onClick={() => setShowPriceDetails(true)}
+            >
+              Price Details
             </Button>
             {TripPriceList && TripPriceList.length > 0 && (
               <Table responsive>
@@ -464,6 +472,14 @@ function TripPrices() {
       <ChildPolicy
         show={showChildPolicy}
         setShow={setShowChildPolicy}
+        setPopupMessage={setPopupMessage}
+        setPopupType={setPopupType}
+        setShowPopup={setShowPopup}
+        trip_id={trip_id}
+      />
+      <PriceDetails
+        show={showPriceDetails}
+        setShow={setShowPriceDetails}
         setPopupMessage={setPopupMessage}
         setPopupType={setPopupType}
         setShowPopup={setShowPopup}
