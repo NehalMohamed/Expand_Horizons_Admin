@@ -7,7 +7,10 @@ import {
   GetTrip_PricesDetails,
   SavePriceDetails,
 } from "../../slices/priceDetailsSlice";
-
+const priceTypes = [
+  { id: 1, name: "Per Pax" },
+  { id: 2, name: "Per Unit" },
+];
 function PriceDetails({
   trip_id,
   show,
@@ -23,17 +26,21 @@ function PriceDetails({
 
   const getEmptyForm = () => ({
     id: 0,
-    trip_id: trip_id,
+    trip_id: 0,
     title: "",
     price: 0,
     currency_code: companyCurrencyCode || "EUR",
     notes: "",
     isDelete: false,
+    pricing_type: 1,
+    min_pax: 1,
+    max_pax: 1,
   });
 
   const [formData, setFormData] = useState(getEmptyForm());
 
   useEffect(() => {
+    resetForm();
     if (show && trip_id) dispatch(GetTrip_PricesDetails(trip_id));
   }, [show, trip_id]);
 
@@ -46,6 +53,7 @@ function PriceDetails({
   };
 
   const save = (data) => {
+    data["trip_id"] = trip_id;
     dispatch(SavePriceDetails(data)).then((result) => {
       if (result.payload && result.payload.success) {
         setShowPopup(false);
@@ -67,6 +75,9 @@ function PriceDetails({
       price: Number(formData.price),
       currency_code: companyCurrencyCode || "EUR",
       isDelete: false,
+      pricing_type: formData.pricing_type,
+      min_pax: formData.min_pax,
+      max_pax: formData.max_pax,
     });
   };
 
@@ -80,6 +91,9 @@ function PriceDetails({
       currency_code: row.currency_code,
       notes: row.notes || "",
       isDelete: false,
+      pricing_type: row.pricing_type,
+      min_pax: row.min_pax,
+      max_pax: row.max_pax,
     });
   };
 
@@ -133,6 +147,55 @@ function PriceDetails({
               </Form.Group>
             </Col>
           </Row>
+          <Row>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Pricing Type</Form.Label>
+                <Form.Control
+                  as="select"
+                  name="pricing_type"
+                  value={formData.pricing_type}
+                  onChange={handleInputChange}
+                  required
+                >
+                  <option value={""}>select</option>
+                  {priceTypes.map((type, index) => (
+                    <option key={index} value={type.id}>
+                      {type.name}
+                    </option>
+                  ))}
+                </Form.Control>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Min Pax</Form.Label>
+                <Form.Control
+                  type="number"
+                  className="form-control"
+                  placeholder="min pax"
+                  value={formData.min_pax}
+                  name="min_pax"
+                  onChange={handleInputChange}
+                  required
+                ></Form.Control>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group>
+                <Form.Label>Max Pax</Form.Label>
+                <Form.Control
+                  type="number"
+                  className="form-control"
+                  placeholder="max pax"
+                  value={formData.max_pax}
+                  name="max_pax"
+                  onChange={handleInputChange}
+                  required
+                ></Form.Control>
+              </Form.Group>
+            </Col>
+          </Row>
           <Row className="align-items-end">
             <Col md={isUpdate ? 6 : 8}>
               <Form.Group>
@@ -168,10 +231,7 @@ function PriceDetails({
               </>
             ) : (
               <Col xs={12} md={4}>
-                <Button
-                  className="darkBlue-Btn FullWidthBtn m-0"
-                  type="submit"
-                >
+                <Button className="darkBlue-Btn FullWidthBtn m-0" type="submit">
                   <FaPlus className="me-1" /> Add
                 </Button>
               </Col>
@@ -189,6 +249,9 @@ function PriceDetails({
                   <th>Title</th>
                   <th>Price</th>
                   <th>Currency</th>
+                  <th>Min Pax</th>
+                  <th>Max Pax</th>
+                  <th>pricing type</th>
                   <th>Notes</th>
                   <th></th>
                 </tr>
@@ -199,6 +262,9 @@ function PriceDetails({
                     <td>{row.title}</td>
                     <td>{row.price}</td>
                     <td>{row.currency_code}</td>
+                    <td>{row.min_pax}</td>
+                    <td>{row.max_pax}</td>
+                    <td>{row.pricing_type == 1 ? "Per Pax" : "Per Unit"}</td>
                     <td>{row.notes}</td>
                     <td>
                       <div className="d-flex btn-lst">
